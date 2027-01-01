@@ -1,0 +1,45 @@
+name: Portable installer tests
+
+on:
+  push:
+    paths:
+      - "src/cod3_ru_installer.py"
+      - "src/install-cli.sh"
+      - "tests/test_portable.py"
+      - ".github/workflows/portable-cli.yml"
+  pull_request:
+    paths:
+      - "src/cod3_ru_installer.py"
+      - "src/install-cli.sh"
+      - "tests/test_portable.py"
+      - ".github/workflows/portable-cli.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install native decoder on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xdelta3
+      - name: Install native decoder on macOS
+        if: runner.os == 'macOS'
+        run: brew install xdelta
+      - name: Test real xdelta on synthetic PS2, PS3, Xbox360 fixtures
+        shell: bash
+        run: |
+          python3 --version
+          test -x "$(command -v xdelta3)"
+          xdelta3 -V
+          TEST_XDELTA="$(command -v xdelta3)" python3 -m unittest discover -s tests -v
+      - name: Launcher argument handling
+        shell: bash
+        run: bash src/install-cli.sh --help
