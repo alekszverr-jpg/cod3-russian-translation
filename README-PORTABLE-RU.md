@@ -1,5 +1,5 @@
 # Call of Duty 3 — русский перевод Savkin · Portable CLI
-## v1.0-portable-rc.1 (предварительная версия установщика)
+## v1.0-portable-rc.2 (предварительная версия установщика)
 
 Это **отдельный установщик** для существующего перевода 1.0. Существующие Windows EXE,
 манифест, патчи и версия перевода не изменены. Игровых данных и патчей в этом архиве нет.
@@ -90,7 +90,7 @@ bash install-cli.sh --package "/путь/к/комплекту" --platform Xbox3
 
 ### Проверка
 
-24 интеграционных теста (Linux x86_64, Python 3.12, реальный xdelta3 3.1.0,
+25 интеграционных тестов (Linux x86_64, Python 3.12, реальный xdelta3 3.1.0,
 в т.ч. LZMA) упражняют синтетические образы и папки PS2/PS3/Xbox360.
 Проверены точные байты, чтение BOM и Windows-разделителей, кириллица/пробелы,
 некорректные хеши, ошибки VCDIFF, опасные пути и очистка неполного результата.
@@ -107,5 +107,6 @@ TEST_XDELTA="$(command -v xdelta3)" python3 -m unittest discover -s tests -v
 
 Исходный Python, wrapper, тесты, workflow для Linux, macOS Apple Silicon и Intel,
 документация и скрипт воспроизводимой сборки находятся в `source-changes.patch` и
-`source-update/`. CI macOS подготовлен, но в этой поставке не запускался.
+`source-update/`. RC 2 устраняет несовместимость Python 3.15, найденную в CI Apple Silicon.
+Проверка GitHub Actions для RC 2: см. ссылку на запуск в релизе.
 В составе также исходники/лицензии xdelta3, musl и liblzma (см. THIRD_PARTY-PORTABLE.md).
