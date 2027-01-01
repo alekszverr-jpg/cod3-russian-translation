@@ -21,7 +21,7 @@ import sys
 import tempfile
 from pathlib import Path, PureWindowsPath
 
-VERSION = "1.0-portable-rc.1"
+VERSION = "1.0-portable-rc.2"
 CHUNK = 1024 * 1024
 HEX = re.compile(r"[0-9a-fA-F]{64}\Z")
 MODES = {"PS2": "iso", "PS3": "folder", "XBOX360": "folder"}
@@ -74,6 +74,15 @@ def hash_field(value, label):
     return value.lower()
 
 
+def windows_reserved_component(part):
+    # Explicit, host-independent DOS device names; pathlib's is_reserved()
+    # was removed in Python 3.15. Windows ignores extensions and spaces
+    # immediately before the extension when resolving these names.
+    stem = part.split(".", 1)[0].rstrip(" ").upper()
+    return (stem in {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+            or re.fullmatch(r"(?:COM|LPT)[1-9¹²³]", stem) is not None)
+
+
 def relative_parts(value):
     if not isinstance(value, str) or not value:
         fail("Пустой путь в манифесте")
@@ -84,7 +93,7 @@ def relative_parts(value):
     if win.drive or win.root or any(
         p in ("", ".", "..") or p.endswith((" ", "."))
         or any(ord(c) < 32 or c in ':<>|"*?' for c in p)
-        or PureWindowsPath(p).is_reserved()
+        or windows_reserved_component(p)
         for p in parts
     ):
         fail(f"Недопустимый путь в манифесте: {value!r}")
