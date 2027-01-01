@@ -250,6 +250,18 @@ class Portable(unittest.TestCase):
                 self.folder_install(ok=False)
                 self.check_untouched()
 
+    def test_windows_reserved_device_paths(self):
+        f = self.manifest["platforms"][0]["files"][0]
+        for name in ["CON", "nul.bin", "Aux .txt", "COM1.dat",
+                     "LPT³.txt", "CONIN$", "CONOUT$.dat", "dir/PRN"]:
+            with self.subTest(name=name):
+                f["path"] = name
+                self.save()
+                result = self.folder_install(ok=False)
+                self.assertIn("Недопустимый путь", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.check_untouched()
+
     def test_case_collisions_and_prefixes(self):
         f=self.manifest["platforms"][0]["files"][1]
         for name in ["ps3_game/usrdir/file.bin","PS3_GAME"]:
